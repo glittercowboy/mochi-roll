@@ -1,4 +1,5 @@
 import { Player } from './player.js';
+import { Joystick } from './joystick.js';
 
 /**
  * Game class - handles canvas, game loop, and rendering
@@ -13,6 +14,7 @@ export class Game {
         
         // Game state
         this.player = null;
+        this.joystick = null;
         this.lastTime = 0;
         this.isRunning = false;
         
@@ -24,6 +26,7 @@ export class Game {
         this.setupCanvas();
         this.setupEventListeners();
         this.createPlayer();
+        this.createJoystick();
     }
     
     /**
@@ -78,6 +81,14 @@ export class Game {
      */
     createPlayer() {
         this.player = new Player(this.width / 2, this.height / 2);
+    }
+    
+    /**
+     * Create and bind the joystick
+     */
+    createJoystick() {
+        this.joystick = new Joystick();
+        this.joystick.bindToElement(this.canvas);
     }
     
     /**
@@ -139,6 +150,11 @@ export class Game {
         // Render player
         if (this.player) {
             this.player.render(this.ctx);
+        }
+        
+        // Render joystick overlay
+        if (this.joystick) {
+            this.joystick.render(this.ctx);
         }
     }
 }

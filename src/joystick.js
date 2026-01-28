@@ -137,4 +137,28 @@ export class Joystick {
         
         return { x, y, magnitude };
     }
+    
+    /**
+     * Render the joystick overlay
+     * @param {CanvasRenderingContext2D} ctx 
+     */
+    render(ctx) {
+        if (!this.active) return;
+        
+        ctx.save();
+        
+        // Draw base circle (60px diameter, gray 30% opacity)
+        ctx.beginPath();
+        ctx.arc(this.baseX, this.baseY, 60, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(128, 128, 128, 0.3)';
+        ctx.fill();
+        
+        // Draw stick circle (25px radius, gray 50% opacity)
+        ctx.beginPath();
+        ctx.arc(this.stickX, this.stickY, 25, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(128, 128, 128, 0.5)';
+        ctx.fill();
+        
+        ctx.restore();
+    }
 }
