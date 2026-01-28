@@ -405,6 +405,11 @@ export class Game {
         obj.absorbTargetX = this.player.x;
         obj.absorbTargetY = this.player.y;
         
+        // Play collection sound (pitch varies by object size)
+        if (this.audio) {
+            this.audio.playCollect(obj.baseRadius);
+        }
+        
         // Calculate growth amount (area-based growth for balanced feel)
         const areaGain = Math.PI * obj.baseRadius * obj.baseRadius * 0.1;
         const currentArea = Math.PI * this.player.radius * this.player.radius;
