@@ -198,6 +198,9 @@ export class Game {
             this.objectManager.update(deltaTime);
         }
         
+        // Check collisions with objects
+        this.checkCollisions()
+        
         // Clamp to bounds
         const r = this.player.radius;
         if (this.player.x < r) {
@@ -215,6 +218,93 @@ export class Game {
         if (this.player.y > this.height - r) {
             this.player.y = this.height - r;
             this.player.velocityY = 0;
+        }
+    }
+    
+    /**
+     * Check collisions between player and world objects
+     */
+    checkCollisions() {
+        if (!this.player || !this.objectManager) return;
+        
+        const objects = this.objectManager.getObjects();
+        
+        for (const obj of objects) {
+            if (obj.absorbed) continue;
+            
+            // Calculate distance between centers
+            const dx = obj.x - this.player.x;
+            const dy = obj.y - this.player.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const collisionDistance = this.player.radius + obj.getCollisionRadius();
+            
+            // Check if colliding
+            if (distance < collisionDistance) {
+                // Determine if player can absorb (player >= obj * 1.1)
+                const canAbsorb = this.player.radius >= obj.baseRadius * 1.1;
+                
+                if (canAbsorb) {
+                    // Absorb the object
+                    this.absorbObject(obj);
+                } else {
+                    // Bounce off the object
+                    this.bounceOffObject(obj, dx, dy, distance, collisionDistance);
+                }
+            }
+        }
+    }
+    
+    /**
+     * Absorb an object and grow the player
+     * @param {GameObject} obj 
+     */
+    absorbObject(obj) {
+        if (obj.absorbed) return;
+        
+        // Mark as absorbed (triggers shrink animation)
+        obj.absorbed = true;
+        obj.absorbTargetX = this.player.x;
+        obj.absorbTargetY = this.player.y;
+        
+        // Calculate growth amount (area-based growth for balanced feel)
+        const areaGain = Math.PI * obj.baseRadius * obj.baseRadius * 0.1;
+        const currentArea = Math.PI * this.player.radius * this.player.radius;
+        const newArea = currentArea + areaGain;
+        const newRadius = Math.sqrt(newArea / Math.PI);
+        
+        // Trigger player growth
+        this.player.grow(newRadius);
+    }
+    
+    /**
+     * Bounce player off a blocking object
+     * @param {GameObject} obj 
+     * @param {number} dx - X distance from player to object
+     * @param {number} dy - Y distance from player to object
+     * @param {number} distance - Current distance between centers
+     * @param {number} collisionDistance - Minimum distance (sum of radii)
+     */
+    bounceOffObject(obj, dx, dy, distance, collisionDistance) {
+        // Normalize collision vector (from player to object)
+        const nx = dx / distance;
+        const ny = dy / distance;
+        
+        // Push player out of collision
+        const overlap = collisionDistance - distance;
+        this.player.x -= nx * overlap;
+        this.player.y -= ny * overlap;
+        
+        // Reflect velocity
+        const dotProduct = this.player.velocityX * nx + this.player.velocityY * ny;
+        
+        // Only bounce if moving toward the object
+        if (dotProduct > 0) {
+            const bounceFactor = 0.6; // Energy retention
+            this.player.velocityX -= 2 * dotProduct * nx * bounceFactor;
+            this.player.velocityY -= 2 * dotProduct * ny * bounceFactor;
+            
+            // Trigger bounce feedback on player
+            this.player.triggerBounce();
         }
     }
     
