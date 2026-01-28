@@ -2,6 +2,7 @@ import { Player } from './player.js';
 import { Joystick } from './joystick.js';
 import { ObjectManager } from './objects.js';
 import { WinScreen } from './winscreen.js';
+import { AudioManager } from './audio.js';
 
 /**
  * Game class - handles canvas, game loop, and rendering
@@ -407,8 +408,15 @@ export class Game {
      * Render the game
      */
     render() {
-        // Clear canvas with background color
-        this.ctx.fillStyle = '#1a1a2e';
+        // Clear canvas with warm pastel radial gradient
+        const bgGradient = this.ctx.createRadialGradient(
+            this.width / 2, this.height / 2, 0,
+            this.width / 2, this.height / 2, Math.max(this.width, this.height) * 0.7
+        );
+        bgGradient.addColorStop(0, '#FFF8F0');    // Warm cream center
+        bgGradient.addColorStop(0.5, '#FFE8E8');  // Soft pink
+        bgGradient.addColorStop(1, '#E8F0FF');    // Light blue edges
+        this.ctx.fillStyle = bgGradient;
         this.ctx.fillRect(0, 0, this.width, this.height);
         
         // Render world objects (behind player)
