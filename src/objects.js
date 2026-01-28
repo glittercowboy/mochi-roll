@@ -25,12 +25,16 @@ export class GameObject {
     constructor(x, y, radius, color = null, shape = null) {
         this.x = x;
         this.y = y;
+        this.startX = x;
+        this.startY = y;
         this.radius = radius;
         this.baseRadius = radius;
         this.color = color || PASTEL_COLORS[Math.floor(Math.random() * PASTEL_COLORS.length)];
         this.shape = shape || SHAPES[Math.floor(Math.random() * SHAPES.length)];
         this.absorbed = false;
         this.absorbProgress = 0;
+        this.absorbTargetX = 0;
+        this.absorbTargetY = 0;
         
         // Slight rotation for visual interest (cubes)
         this.rotation = Math.random() * Math.PI * 2;
@@ -47,9 +51,33 @@ export class GameObject {
         
         // Handle absorption animation
         if (this.absorbed && this.absorbProgress < 1) {
-            this.absorbProgress += deltaTime * 4; // Absorb over 0.25s
-            this.radius = this.baseRadius * (1 - this.absorbProgress);
+            this.absorbProgress += deltaTime * 5; // Absorb over 0.2s
+            this.absorbProgress = Math.min(1, this.absorbProgress);
+            
+            // Ease-in-out for smooth fly-in
+            const t = this.easeInOutCubic(this.absorbProgress);
+            
+            // Fly toward player (absorb target)
+            this.x = this.startX + (this.absorbTargetX - this.startX) * t;
+            this.y = this.startY + (this.absorbTargetY - this.startY) * t;
+            
+            // Shrink as it approaches
+            this.radius = this.baseRadius * (1 - t * 0.9);
+            
+            // Spin faster as absorbed
+            this.rotationSpeed += deltaTime * 20;
         }
+    }
+    
+    /**
+     * Ease-in-out cubic for smooth animations
+     * @param {number} t - Progress 0-1
+     * @returns {number}
+     */
+    easeInOutCubic(t) {
+        return t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
     
     /**

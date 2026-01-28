@@ -261,8 +261,10 @@ export class Game {
     absorbObject(obj) {
         if (obj.absorbed) return;
         
-        // Mark as absorbed (triggers shrink animation)
+        // Mark as absorbed (triggers fly-in and shrink animation)
         obj.absorbed = true;
+        obj.startX = obj.x;
+        obj.startY = obj.y;
         obj.absorbTargetX = this.player.x;
         obj.absorbTargetY = this.player.y;
         
