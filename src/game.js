@@ -83,6 +83,18 @@ export class Game {
         // Prevent default touch behaviors
         this.canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
         this.canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+        
+        // Tap to restart when game is won
+        this.canvas.addEventListener('click', () => {
+            if (this.gameState === 'won') {
+                this.restart();
+            }
+        });
+        this.canvas.addEventListener('touchend', (e) => {
+            if (this.gameState === 'won' && e.changedTouches.length > 0) {
+                this.restart();
+            }
+        });
     }
     
     /**
@@ -176,6 +188,35 @@ export class Game {
      */
     isWon() {
         return this.gameState === 'won';
+    }
+    
+    /**
+     * Restart the game after winning
+     */
+    restart() {
+        // Reset game state
+        this.gameState = 'playing';
+        
+        // Reset player to initial position and size
+        if (this.player) {
+            this.player.reset(this.width / 2, this.height / 2);
+        }
+        
+        // Respawn objects
+        if (this.objectManager) {
+            this.objectManager.clear();
+            this.objectManager.spawnObjects(
+                50,
+                this.width / 2,
+                this.height / 2,
+                this.player ? this.player.radius + 50 : 100
+            );
+        }
+        
+        // Hide win screen
+        if (this.winScreen) {
+            this.winScreen.hide();
+        }
     }
     
     /**

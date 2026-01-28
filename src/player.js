@@ -108,6 +108,26 @@ export class Player {
     }
     
     /**
+     * Reset player to initial state at given position
+     * @param {number} x 
+     * @param {number} y 
+     */
+    reset(x, y) {
+        this.x = x;
+        this.y = y;
+        this.radius = 30;
+        this.targetRadius = 30;
+        this.velocityX = 0;
+        this.velocityY = 0;
+        
+        // Reset visual effects
+        this.pulseScale = 1;
+        this.pulseVelocity = 0;
+        this.glowIntensity = 0;
+        this.bounceSquash = 1;
+    }
+    
+    /**
      * Render the player ball on canvas
      * @param {CanvasRenderingContext2D} ctx 
      */

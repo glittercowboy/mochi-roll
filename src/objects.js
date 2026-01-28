@@ -348,6 +348,13 @@ export class ObjectManager {
     }
     
     /**
+     * Clear all objects
+     */
+    clear() {
+        this.objects = [];
+    }
+    
+    /**
      * Remove an object
      * @param {GameObject} obj 
      */
