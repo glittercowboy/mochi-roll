@@ -43,6 +43,27 @@ export class Game {
         this.createJoystick();
         this.createObjects();
         this.createWinScreen();
+        this.createAudio();
+    }
+    
+    /**
+     * Create audio manager (initialized on first user interaction)
+     */
+    createAudio() {
+        this.audio = new AudioManager();
+        this.audioInitialized = false;
+    }
+    
+    /**
+     * Initialize audio on first user interaction (browser requirement)
+     */
+    async initAudio() {
+        if (this.audioInitialized) return;
+        
+        await this.audio.init();
+        await this.audio.resume();
+        this.audio.startAmbient();
+        this.audioInitialized = true;
     }
     
     /**
@@ -73,6 +94,24 @@ export class Game {
         // Store logical dimensions
         this.width = width;
         this.height = height;
+        
+        // Cache background gradient
+        this.bgGradient = this.createBackgroundGradient();
+    }
+    
+    /**
+     * Create cached background gradient for performance
+     * @returns {CanvasGradient}
+     */
+    createBackgroundGradient() {
+        const gradient = this.ctx.createRadialGradient(
+            this.width / 2, this.height / 2, 0,
+            this.width / 2, this.height / 2, Math.max(this.width, this.height) * 0.7
+        );
+        gradient.addColorStop(0, '#FFF8F0');    // Warm cream center
+        gradient.addColorStop(0.5, '#FFE8E8');  // Soft pink
+        gradient.addColorStop(1, '#E8F0FF');    // Light blue edges
+        return gradient;
     }
     
     /**
@@ -81,12 +120,16 @@ export class Game {
     setupEventListeners() {
         window.addEventListener('resize', this.handleResize);
         
-        // Prevent default touch behaviors
-        this.canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+        // Prevent default touch behaviors and init audio on first touch
+        this.canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            this.initAudio();
+        }, { passive: false });
         this.canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
         
-        // Tap to restart when game is won
+        // Tap to restart when game is won, and init audio on click
         this.canvas.addEventListener('click', () => {
+            this.initAudio();
             if (this.gameState === 'won') {
                 this.restart();
             }
@@ -408,15 +451,8 @@ export class Game {
      * Render the game
      */
     render() {
-        // Clear canvas with warm pastel radial gradient
-        const bgGradient = this.ctx.createRadialGradient(
-            this.width / 2, this.height / 2, 0,
-            this.width / 2, this.height / 2, Math.max(this.width, this.height) * 0.7
-        );
-        bgGradient.addColorStop(0, '#FFF8F0');    // Warm cream center
-        bgGradient.addColorStop(0.5, '#FFE8E8');  // Soft pink
-        bgGradient.addColorStop(1, '#E8F0FF');    // Light blue edges
-        this.ctx.fillStyle = bgGradient;
+        // Clear canvas with cached warm pastel radial gradient
+        this.ctx.fillStyle = this.bgGradient;
         this.ctx.fillRect(0, 0, this.width, this.height);
         
         // Render world objects (behind player)
