@@ -1,6 +1,7 @@
 import { Player } from './player.js';
 import { Joystick } from './joystick.js';
 import { ObjectManager } from './objects.js';
+import { WinScreen } from './winscreen.js';
 
 /**
  * Game class - handles canvas, game loop, and rendering
@@ -40,6 +41,14 @@ export class Game {
         this.createPlayer();
         this.createJoystick();
         this.createObjects();
+        this.createWinScreen();
+    }
+    
+    /**
+     * Create win screen overlay
+     */
+    createWinScreen() {
+        this.winScreen = new WinScreen(this.width, this.height);
     }
     
     /**
@@ -86,6 +95,11 @@ export class Game {
         // Re-center player if exists
         if (this.player) {
             this.player.setPosition(this.width / 2, this.height / 2);
+        }
+        
+        // Update win screen dimensions
+        if (this.winScreen) {
+            this.winScreen.resize(this.width, this.height);
         }
     }
     
@@ -173,6 +187,9 @@ export class Game {
         const winThreshold = Math.min(this.width, this.height) * this.winThresholdRatio;
         if (this.player.radius >= winThreshold) {
             this.gameState = 'won';
+            if (this.winScreen) {
+                this.winScreen.show(this.player.radius);
+            }
         }
     }
     
@@ -183,8 +200,11 @@ export class Game {
     update(deltaTime) {
         if (!this.player) return;
         
-        // Skip physics updates if game is won
+        // When game is won, only update win screen animations
         if (this.gameState === 'won') {
+            if (this.winScreen) {
+                this.winScreen.update(deltaTime);
+            }
             return;
         }
         
@@ -363,6 +383,11 @@ export class Game {
         // Render joystick overlay
         if (this.joystick) {
             this.joystick.render(this.ctx);
+        }
+        
+        // Render win screen overlay (on top of everything)
+        if (this.gameState === 'won' && this.winScreen) {
+            this.winScreen.render(this.ctx);
         }
     }
 }
