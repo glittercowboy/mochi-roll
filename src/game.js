@@ -1,5 +1,6 @@
 import { Player } from './player.js';
 import { Joystick } from './joystick.js';
+import { ObjectManager } from './objects.js';
 
 /**
  * Game class - handles canvas, game loop, and rendering
@@ -15,6 +16,7 @@ export class Game {
         // Game state
         this.player = null;
         this.joystick = null;
+        this.objectManager = null;
         this.lastTime = 0;
         this.isRunning = false;
         
@@ -33,6 +35,7 @@ export class Game {
         this.setupEventListeners();
         this.createPlayer();
         this.createJoystick();
+        this.createObjects();
     }
     
     /**
@@ -95,6 +98,20 @@ export class Game {
     createJoystick() {
         this.joystick = new Joystick();
         this.joystick.bindToElement(this.canvas);
+    }
+    
+    /**
+     * Create world objects
+     */
+    createObjects() {
+        this.objectManager = new ObjectManager(this.width, this.height);
+        // Spawn 50 objects, avoiding player start position
+        this.objectManager.spawnObjects(
+            50,
+            this.width / 2,  // Player start X
+            this.height / 2, // Player start Y
+            this.player ? this.player.radius + 50 : 100 // Exclusion radius
+        );
     }
     
     /**
@@ -176,6 +193,11 @@ export class Game {
         // Update position
         this.player.update(deltaTime);
         
+        // Update world objects
+        if (this.objectManager) {
+            this.objectManager.update(deltaTime);
+        }
+        
         // Clamp to bounds
         const r = this.player.radius;
         if (this.player.x < r) {
@@ -203,6 +225,11 @@ export class Game {
         // Clear canvas with background color
         this.ctx.fillStyle = '#1a1a2e';
         this.ctx.fillRect(0, 0, this.width, this.height);
+        
+        // Render world objects (behind player)
+        if (this.objectManager) {
+            this.objectManager.render(this.ctx);
+        }
         
         // Render player
         if (this.player) {
