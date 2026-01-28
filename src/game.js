@@ -18,6 +18,12 @@ export class Game {
         this.lastTime = 0;
         this.isRunning = false;
         
+        // Physics constants (tuned for mochi-like feel)
+        this.acceleration = 800;     // Pixels per second squared
+        this.maxSpeed = 400;         // Max velocity in pixels per second
+        this.friction = 5;           // Friction coefficient (higher = more drag)
+        this.minSpeed = 5;           // Velocity below this is zeroed
+        
         // Bind methods
         this.gameLoop = this.gameLoop.bind(this);
         this.handleResize = this.handleResize.bind(this);
@@ -134,8 +140,59 @@ export class Game {
      * @param {number} deltaTime 
      */
     update(deltaTime) {
-        if (this.player) {
-            this.player.update(deltaTime);
+        if (!this.player) return;
+        
+        // Get joystick input
+        const dir = this.joystick ? this.joystick.getDirection() : { x: 0, y: 0, magnitude: 0 };
+        
+        // Apply acceleration from joystick
+        if (dir.magnitude > 0) {
+            this.player.velocityX += dir.x * this.acceleration * dir.magnitude * deltaTime;
+            this.player.velocityY += dir.y * this.acceleration * dir.magnitude * deltaTime;
+        }
+        
+        // Apply friction (exponential decay)
+        const frictionFactor = Math.exp(-this.friction * deltaTime);
+        this.player.velocityX *= frictionFactor;
+        this.player.velocityY *= frictionFactor;
+        
+        // Cap max velocity
+        const speed = Math.sqrt(
+            this.player.velocityX * this.player.velocityX + 
+            this.player.velocityY * this.player.velocityY
+        );
+        if (speed > this.maxSpeed) {
+            const scale = this.maxSpeed / speed;
+            this.player.velocityX *= scale;
+            this.player.velocityY *= scale;
+        }
+        
+        // Stop at low speeds
+        if (speed < this.minSpeed) {
+            this.player.velocityX = 0;
+            this.player.velocityY = 0;
+        }
+        
+        // Update position
+        this.player.update(deltaTime);
+        
+        // Clamp to bounds
+        const r = this.player.radius;
+        if (this.player.x < r) {
+            this.player.x = r;
+            this.player.velocityX = 0;
+        }
+        if (this.player.x > this.width - r) {
+            this.player.x = this.width - r;
+            this.player.velocityX = 0;
+        }
+        if (this.player.y < r) {
+            this.player.y = r;
+            this.player.velocityY = 0;
+        }
+        if (this.player.y > this.height - r) {
+            this.player.y = this.height - r;
+            this.player.velocityY = 0;
         }
     }
     
