@@ -19,6 +19,10 @@ export class Game {
         this.objectManager = null;
         this.lastTime = 0;
         this.isRunning = false;
+        this.gameState = 'playing'; // 'playing' | 'won'
+        
+        // Win condition: player radius >= 40% of smaller screen dimension
+        this.winThresholdRatio = 0.4;
         
         // Physics constants (tuned for mochi-like feel)
         this.acceleration = 800;     // Pixels per second squared
@@ -153,11 +157,36 @@ export class Game {
     }
     
     /**
+     * Check if player has won the game
+     * @returns {boolean}
+     */
+    isWon() {
+        return this.gameState === 'won';
+    }
+    
+    /**
+     * Check win condition - player radius >= 40% of smaller screen dimension
+     */
+    checkWinCondition() {
+        if (this.gameState !== 'playing') return;
+        
+        const winThreshold = Math.min(this.width, this.height) * this.winThresholdRatio;
+        if (this.player.radius >= winThreshold) {
+            this.gameState = 'won';
+        }
+    }
+    
+    /**
      * Update game state
      * @param {number} deltaTime 
      */
     update(deltaTime) {
         if (!this.player) return;
+        
+        // Skip physics updates if game is won
+        if (this.gameState === 'won') {
+            return;
+        }
         
         // Get joystick input
         const dir = this.joystick ? this.joystick.getDirection() : { x: 0, y: 0, magnitude: 0 };
@@ -219,6 +248,9 @@ export class Game {
             this.player.y = this.height - r;
             this.player.velocityY = 0;
         }
+        
+        // Check win condition after player growth
+        this.checkWinCondition();
     }
     
     /**
