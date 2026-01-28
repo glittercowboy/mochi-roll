@@ -56,4 +56,21 @@
 
 | REQ-ID | Phase | Status |
 |--------|-------|--------|
-| (populated by roadmap) | | |
+| CORE-01 | 1 | 🔲 Not Started |
+| CORE-02 | 2 | 🔲 Not Started |
+| CORE-03 | 2 | 🔲 Not Started |
+| CORE-04 | 2 | 🔲 Not Started |
+| CORE-05 | 2 | 🔲 Not Started |
+| CTRL-01 | 1 | 🔲 Not Started |
+| CTRL-02 | 1 | 🔲 Not Started |
+| CTRL-03 | 1 | 🔲 Not Started |
+| VIS-01 | 1 | 🔲 Not Started |
+| VIS-02 | 4 | 🔲 Not Started |
+| VIS-03 | 4 | 🔲 Not Started |
+| VIS-04 | 2 | 🔲 Not Started |
+| VIS-05 | 2 | 🔲 Not Started |
+| AUD-01 | 4 | 🔲 Not Started |
+| AUD-02 | 4 | 🔲 Not Started |
+| LOOP-01 | 3 | 🔲 Not Started |
+| LOOP-02 | 3 | 🔲 Not Started |
+| LOOP-03 | 3 | 🔲 Not Started |
